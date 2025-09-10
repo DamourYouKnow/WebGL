@@ -4,7 +4,7 @@ import { Matrix4 } from '../Core/Math/Matrix';
 import { Shaders, ShaderProgram } from '../Core/Graphics/Shader';
 import { Key } from '../Core/InputManager';
 import { Mesh3, Shapes } from '../Core/Graphics/Geometry';
-import { requestImageFile } from '../Core/Web';
+import { requestImage } from '../Core/Web';
 
 import { 
     ArrayAttribute, 
@@ -12,32 +12,26 @@ import {
 } from '../Core/Graphics/Graphics';
 
 import { makeArray } from '../Core/Utils';
+import { Texture } from '../Core/Resources/Texture';
 
 export default class TestApp extends App {
     private sp: ShaderProgram;
     private shape: Mesh3;
 
     public async Initialize() {
-        const cat = await requestImageFile('assets/textures/cat.jpg');
-
         this.Input.OnKeyDown(Key.W, () => console.log('W key pressed'));
         this.Input.OnKeyUp(Key.W, () => console.log('W key released'));
     
-        const shaderProgram = Shaders.color3D;
+        const shaderProgram = Shaders.texture3D;
         this.sp = shaderProgram;
 
         const radius = 2;
-        const shape = Shapes.sphere(shaderProgram, radius, 8);
-
+        const shape = Shapes.box(
+            shaderProgram, 
+            radius, radius, radius
+        );
 
         this.shape = shape;
-
-        /*
-        const positionLocation = this.Context.getAttribLocation(
-            shaderProgram.GetProgram(), 
-            "a_position"
-        );
-        */
 
         const projectionMatrixLocation = this.Context.WebGL.getUniformLocation(
             shaderProgram.GetProgram(),
@@ -49,6 +43,7 @@ export default class TestApp extends App {
             "u_modelViewMatrix"
         );
 
+        /*
         // Add some color for fun
         const vertices = Array.from(shape.Vertices());
         const colors = vertices.reduce((acc, cur, i) => {
@@ -65,9 +60,27 @@ export default class TestApp extends App {
             makeArray(Float32Array, colors)
         );
         shape.SetAttribute(colorArrayAttribute);
-
+        */
+        
         // TODO: Move to mesh render
         this.Context.WebGL.useProgram(shaderProgram.GetProgram());
+
+        const cat = await requestImage('assets/textures/cat.jpg');
+        const texture = new Texture(this.Context, cat);
+
+        this.Context.WebGL.activeTexture(this.Context.WebGL.TEXTURE0);
+       
+        this.Context.WebGL.bindTexture(
+            this.Context.WebGL.TEXTURE_2D, 
+            texture.Texture
+        );
+        
+        const samplerLocation = this.Context.WebGL.getUniformLocation(
+            shaderProgram.GetProgram(),
+            "u_sampler"
+        );
+        this.Context.WebGL.uniform1i(samplerLocation, 0);
+
 
         this.Context.WebGL.viewport(
             0, 0, 

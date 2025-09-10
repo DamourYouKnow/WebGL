@@ -14,10 +14,10 @@ export async function requestTextFile(url: string): Promise<string> {
 
 type ImageFormat = 'jpeg' | 'png' | 'gif' | string;
 
-export async function requestImageFile(
+export async function requestImage(
     url: string,
     format?: ImageFormat
-): Promise<Blob> {
+): Promise<HTMLImageElement> {
     const response = await fetch(url, {
         method: 'GET',
         mode: 'same-origin',
@@ -34,7 +34,27 @@ export async function requestImageFile(
 
     const responseData = await response.arrayBuffer();
 
-    return new Blob([responseData], { 
+    const blob = new Blob([responseData], { 
         type: responseContentType || `image/${format}` 
+    });
+
+    const imageUrl = URL.createObjectURL(blob);
+
+    return new Promise((resolve, reject) => {
+        const image = new Image();
+        image.src = imageUrl;
+
+        image.onload = function() {
+            resolve(image);
+            URL.revokeObjectURL(imageUrl);
+        };
+
+        image.onerror = function(event) {
+            reject(Error(`Loading image error\n${event.toString()}`));
+        };
+
+        image.onabort = function(event) {
+            reject(Error(`Loading image aborted\n${event.toString()}`));
+        };
     });
 }

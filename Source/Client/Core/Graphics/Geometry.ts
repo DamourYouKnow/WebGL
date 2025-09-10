@@ -14,6 +14,7 @@ import { Pi } from '../Math/Math';
 import { makeArray } from '../Utils';
 
 // TODO: Refactor into seperate files
+// TODO: Vertex class for grouping positions, uvs, normals, and other data
 
 type Dimension = 2 | 3;
 
@@ -199,7 +200,7 @@ export class Mesh3 extends Mesh {
     protected vertexArrayAttribute: Vector3ArrayAttribute;
     protected barycentricArrayAttribute: Vector3ArrayAttribute;
 
-    public constructor(shaderProgram: ShaderProgram, meshData) {
+    public constructor(shaderProgram: ShaderProgram, meshData: MeshData) {
         super(3, shaderProgram, meshData);
 
         // Create vertex position attribute array
@@ -334,7 +335,7 @@ export const Shapes = {
             -halfX, -halfY, halfZ, // Bottom-Left-Back
             halfX, -halfY, halfZ // Bottom-Right-Back
         ]);
-
+        
         const indices = new Uint16Array([
             0, 2, 3, 0, 3, 1, // Left
             4, 6, 7, 4, 7, 5, // Front
@@ -353,10 +354,20 @@ export const Shapes = {
             0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0 // Bottom
         ]);
 
+        const textureCoordinates = new Float32Array([
+            0.0, 1.0, 1.0, 1.0, 0.0, 0.0, 1.0, 0.0, // Left face
+            0.0, 1.0, 1.0, 1.0, 0.0, 0.0, 1.0, 0.0, // Front face
+            0.0, 1.0, 1.0, 1.0, 0.0, 0.0, 1.0, 0.0, // Right face
+            0.0, 1.0, 1.0, 1.0, 0.0, 0.0, 1.0, 0.0, // Back face
+            0.0, 1.0, 1.0, 1.0, 0.0, 0.0, 1.0, 0.0, // Top face
+            0.0, 1.0, 1.0, 1.0, 0.0, 0.0, 1.0, 0.0 // Bottom face
+        ]);
+
         return new Mesh3(shaderProgram, {
             vertices: vertices,
             indices: indices,
-            normals: normals
+            normals: normals,
+            textureCoordinates: textureCoordinates
         });
     },
     sphere: function(

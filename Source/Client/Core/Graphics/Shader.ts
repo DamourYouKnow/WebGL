@@ -139,6 +139,7 @@ export interface ShaderPresets {
     basic3D: ShaderProgram,
     color2D: ShaderProgram,
     color3D: ShaderProgram,
+    texture3D: ShaderProgram,
     wireframe: ShaderProgram,
 }
 
@@ -169,6 +170,11 @@ export async function loadShaderPresets(
             context,
             '3D/color_vertex.glsl',
             'color_fragment.glsl'
+        ),
+        texture3D: await ShaderProgram.Load(
+            context,
+            '3D/texture_vertex.glsl',
+            'texture_fragment.glsl'
         ),
         wireframe: await ShaderProgram.Load(
             context,
